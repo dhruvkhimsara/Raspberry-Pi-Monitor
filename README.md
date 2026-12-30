@@ -5,7 +5,7 @@ A lightweight, neon-styled web dashboard for monitoring Raspberry Pi CPU, temper
 ## Install
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/Raspberry-Pi-Monitor.git
+git clone https://github.com/dhruvkhimsara/Raspberry-Pi-Monitor.git
 cd Raspberry-Pi-Monitor
 chmod +x install.sh uninstall.sh
 ./install.sh
