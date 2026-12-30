@@ -39,11 +39,9 @@ def get_system_uptime():
 
 
 def get_ssid():
-    # Works on Bullseye & Bookworm with wireless-tools
     out = run_cmd(["iwgetid", "-r"])
     if out:
         return out
-    # Fallback for Bookworm/Trixie using NetworkManager
     out = run_cmd(["nmcli", "-t", "-f", "active,ssid", "dev", "wifi"])
     for line in out.splitlines():
         if line.startswith("yes:"):
@@ -73,7 +71,6 @@ def get_wifi_quality():
             except Exception:
                 pass
 
-    # Fallback for Bookworm/Trixie using NetworkManager
     out = run_cmd(["nmcli", "-t", "-f", "active,signal", "dev", "wifi"])
     for line in out.splitlines():
         if line.startswith("yes:"):
@@ -99,6 +96,15 @@ def get_cpu_temp():
 
 
 def get_cpu_clock():
+    freqs = []
+    for path in Path("/sys/devices/system/cpu").glob("cpu[0-9]*/cpufreq/scaling_cur_freq"):
+        try:
+            freqs.append(int(path.read_text(encoding="utf-8").strip()))
+        except Exception:
+            pass
+    if freqs:
+        return (sum(freqs) / len(freqs)) / 1_000_000.0
+
     if VCGENCMD:
         out = run_cmd([VCGENCMD, "measure_clock", "arm"])
         if "=" in out:
@@ -106,11 +112,7 @@ def get_cpu_clock():
                 return int(out.split("=")[1]) / 1_000_000_000
             except Exception:
                 pass
-    try:
-        raw = Path("/sys/devices/system/cpu/cpu0/cpufreq/scaling_cur_freq").read_text(encoding="utf-8").strip()
-        return int(raw) / 1_000_000.0
-    except Exception:
-        return 0.0
+    return 0.0
 
 
 def get_throttle_state():
@@ -155,6 +157,8 @@ def stats():
         "cpu_clock_ghz": get_cpu_clock(),
         "throttled": get_throttle_state(),
         "ram_percent": vm.percent,
+        "ram_used_mb": vm.used / (1024 * 1024),
+        "ram_total_mb": vm.total / (1024 * 1024),
         "cache_mb": vm.cached / (1024 * 1024),
         "swap_mb": swap.used / (1024 * 1024),
         "disk_used_gb": disk_usage.used / (1024**3),

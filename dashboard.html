@@ -2,20 +2,31 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Raspberry Pi Monitor</title>
 <style>
+*, *::before, *::after {
+    box-sizing: border-box;
+}
 /* ============================= */
 /*   GLOBAL BACKGROUND + FRAME   */
 /* ============================= */
-body {
+html, body {
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    margin: 0;
+    padding: 0;
     background: #000;
+}
+body {
     color: #e6e6e6;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    padding: 10px 30px 30px 30px;
-    margin: 0;
+    padding: clamp(12px, 2.2vh, 28px) clamp(14px, 3vw, 40px) clamp(18px, 3vh, 36px);
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     overflow-x: hidden;
     box-shadow:
         inset 0 0 12px rgba(0, 200, 255, 0.35),
@@ -26,42 +37,47 @@ body {
 /*            TITLES             */
 /* ============================= */
 h1 {
-    font-size: 32px;
-    margin-bottom: 8px;
+    font-size: clamp(22px, 2.6vw, 34px);
+    margin: 0 0 clamp(4px, 0.8vh, 8px) 0;
     text-align: center;
     letter-spacing: 1px;
     color: #7fd8ff;
     text-shadow: 0 0 10px rgba(0, 200, 255, 0.35);
 }
 #uptimeText {
-    font-size: 15px;
+    font-size: clamp(12px, 1.3vw, 15px);
     opacity: 0.9;
-    margin-bottom: 25px;
+    margin-bottom: clamp(14px, 2.4vh, 26px);
     color: #b3eaff;
     text-shadow: 0 0 4px rgba(0, 150, 255, 0.25);
+    text-align: center;
 }
 /* ============================= */
 /*             GRID              */
 /* ============================= */
 .grid {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 32px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(14px, 2.4vw, 32px);
     width: 100%;
-    max-width: 1100px;
+    max-width: min(1150px, 94vw);
+    flex: 1;
+    align-content: center;
 }
 /* ============================= */
 /*     REAL NEON TUBE PANELS     */
 /* ============================= */
 .box {
     position: relative;
-    padding: 26px;
-    border-radius: 22px;
+    padding: clamp(16px, 2.2vw, 26px);
+    border-radius: clamp(16px, 2vw, 22px);
     background: rgba(10, 10, 10, 0.35);
     backdrop-filter: blur(28px) saturate(180%) brightness(0.85);
     -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(0.85);
-    border: 6px solid transparent;
-    border-radius: 22px;
+    border: clamp(3px, 0.5vw, 6px) solid transparent;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     box-shadow:
         0 0 6px rgba(0, 200, 255, 0.85),
         0 0 2px rgba(255, 255, 255, 0.35),
@@ -70,8 +86,8 @@ h1 {
         inset 0 0 12px rgba(0, 0, 0, 0.55);
 }
 .title {
-    font-size: 20px;
-    margin-bottom: 14px;
+    font-size: clamp(16px, 1.7vw, 20px);
+    margin-bottom: clamp(10px, 1.4vh, 14px);
     color: #7fd8ff;
     text-shadow: 0 0 8px rgba(0, 180, 255, 0.35);
 }
@@ -79,7 +95,7 @@ h1 {
 /*           BARS                */
 /* ============================= */
 .bar-label {
-    font-size: 15px;
+    font-size: clamp(13px, 1.3vw, 15px);
     margin-bottom: 4px;
     color: #b3eaff;
     text-shadow: 0 0 3px rgba(0, 150, 255, 0.25);
@@ -87,12 +103,12 @@ h1 {
 .bar-row {
     display: flex;
     align-items: center;
-    gap: 12px;
-    margin-bottom: 14px;
+    gap: clamp(8px, 1vw, 12px);
+    margin-bottom: clamp(10px, 1.4vh, 14px);
 }
 .bar-container {
     flex: 1;
-    height: 22px;
+    height: clamp(16px, 2.2vh, 22px);
     background: rgba(255, 255, 255, 0.08);
     border-radius: 12px;
     overflow: hidden;
@@ -107,19 +123,34 @@ h1 {
     border-radius: 12px;
 }
 .bar-text {
-    min-width: 80px;
-    font-size: 14px;
+    min-width: clamp(64px, 6.5vw, 80px);
+    font-size: clamp(12px, 1.2vw, 14px);
     opacity: 0.9;
     color: #e6faff;
     text-shadow: 0 0 3px rgba(0, 150, 255, 0.3);
+    text-align: right;
+}
+.box-footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    margin-top: clamp(8px, 1.6vh, 20px);
 }
 .small-text {
-    font-size: 14px;
+    font-size: clamp(12px, 1.2vw, 14px);
     opacity: 0.9;
-    margin-top: 6px;
+    margin-top: 4px;
     color: #b3eaff;
     text-shadow: 0 0 3px rgba(0, 150, 255, 0.25);
     text-align: center;
+}
+/* Stack to 1 column only on narrow portrait screens (phones) */
+@media (max-width: 640px) {
+    .grid {
+        grid-template-columns: 1fr;
+        max-width: 100%;
+    }
 }
 /* Bar colors */
 #cpuBar { background: #00c853; }
@@ -137,18 +168,20 @@ h1 {
 <div class="grid">
     <!-- CPU -->
     <div class="box">
-        <div class="title">CPU</div>
-        <div class="bar-label">CPU Load</div>
-        <div class="bar-row">
-            <div class="bar-container"><div id="cpuBar" class="bar"></div></div>
-            <div id="cpuText" class="bar-text">--%</div>
+        <div>
+            <div class="title">CPU</div>
+            <div class="bar-label">CPU Load</div>
+            <div class="bar-row">
+                <div class="bar-container"><div id="cpuBar" class="bar"></div></div>
+                <div id="cpuText" class="bar-text">--%</div>
+            </div>
+            <div class="bar-label">CPU Temp</div>
+            <div class="bar-row">
+                <div class="bar-container"><div id="tempBar" class="bar"></div></div>
+                <div id="tempText" class="bar-text">--°C</div>
+            </div>
         </div>
-        <div class="bar-label">CPU Temp</div>
-        <div class="bar-row">
-            <div class="bar-container"><div id="tempBar" class="bar"></div></div>
-            <div id="tempText" class="bar-text">--°C</div>
-        </div>
-        <div style="display:flex; justify-content:center; margin-top:8px;">
+        <div class="box-footer">
             <div class="small-text" id="cpuClockText">
                 Clock: -- GHz
                 <span id="throttleWarn" style="font-weight:bold; color:#ff1744; display:none;">
@@ -159,48 +192,55 @@ h1 {
     </div>
     <!-- RAM -->
     <div class="box">
-        <div class="title">RAM</div>
-        <div class="bar-label">RAM Usage</div>
-        <div class="bar-row">
-            <div class="bar-container"><div id="ramBar" class="bar"></div></div>
-            <div id="ramText" class="bar-text">--%</div>
+        <div>
+            <div class="title">RAM</div>
+            <div class="bar-label">RAM Usage</div>
+            <div class="bar-row">
+                <div class="bar-container"><div id="ramBar" class="bar"></div></div>
+                <div id="ramText" class="bar-text">--%</div>
+            </div>
         </div>
-        <div style="display:flex; flex-direction:column; align-items:center; margin-top:30px;">
+        <div class="box-footer">
+            <div class="small-text" id="ramUsageText">Used: -- / --</div>
             <div class="small-text" id="cacheText">Cache: -- MB</div>
             <div class="small-text" id="swapText">Swap: -- MB</div>
         </div>
     </div>
     <!-- DISK -->
     <div class="box">
-        <div class="title">Disk</div>
-        <div class="bar-label">Read</div>
-        <div class="bar-row">
-            <div class="bar-container"><div id="diskReadBar" class="bar"></div></div>
-            <div id="diskReadText" class="bar-text">--</div>
+        <div>
+            <div class="title">Disk</div>
+            <div class="bar-label">Read</div>
+            <div class="bar-row">
+                <div class="bar-container"><div id="diskReadBar" class="bar"></div></div>
+                <div id="diskReadText" class="bar-text">--</div>
+            </div>
+            <div class="bar-label">Write</div>
+            <div class="bar-row">
+                <div class="bar-container"><div id="diskWriteBar" class="bar"></div></div>
+                <div id="diskWriteText" class="bar-text">--</div>
+            </div>
         </div>
-        <div class="bar-label">Write</div>
-        <div class="bar-row">
-            <div class="bar-container"><div id="diskWriteBar" class="bar"></div></div>
-            <div id="diskWriteText" class="bar-text">--</div>
-        </div>
-        <div style="display:flex; justify-content:center; margin-top:30px;">
+        <div class="box-footer">
             <div class="small-text" id="diskUsedText">Disk: -- GB used / -- GB free</div>
         </div>
     </div>
     <!-- NETWORK -->
     <div class="box">
-        <div class="title">Network</div>
-        <div class="bar-label">Upload</div>
-        <div class="bar-row">
-            <div class="bar-container"><div id="netUpBar" class="bar"></div></div>
-            <div id="netUpText" class="bar-text">--</div>
+        <div>
+            <div class="title">Network</div>
+            <div class="bar-label">Upload</div>
+            <div class="bar-row">
+                <div class="bar-container"><div id="netUpBar" class="bar"></div></div>
+                <div id="netUpText" class="bar-text">--</div>
+            </div>
+            <div class="bar-label">Download</div>
+            <div class="bar-row">
+                <div class="bar-container"><div id="netDownBar" class="bar"></div></div>
+                <div id="netDownText" class="bar-text">--</div>
+            </div>
         </div>
-        <div class="bar-label">Download</div>
-        <div class="bar-row">
-            <div class="bar-container"><div id="netDownBar" class="bar"></div></div>
-            <div id="netDownText" class="bar-text">--</div>
-        </div>
-        <div style="display:flex; flex-direction:column; align-items:center;">
+        <div class="box-footer">
             <div class="small-text" id="ssidText">SSID: --</div>
             <div class="small-text" id="wifiQualityText">Signal: --</div>
         </div>
@@ -221,6 +261,10 @@ function formatBytes(bps) {
     if (bps < 1024*1024) return (bps/1024).toFixed(1) + " KB/s";
     if (bps < 1024*1024*1024) return (bps/1024/1024).toFixed(1) + " MB/s";
     return (bps/1024/1024/1024).toFixed(2) + " GB/s";
+}
+function formatRamMB(mb) {
+    if (mb >= 1024) return (mb / 1024).toFixed(2) + " GB";
+    return mb.toFixed(0) + " MB";
 }
 /*
   Realistic ceilings tuned for typical Raspberry Pi + modern microSD:
@@ -248,6 +292,8 @@ function updateDashboard() {
                 "'>CPU THROTTLING!!!</span>";
             document.getElementById("ramBar").style.width = data.ram_percent + "%";
             document.getElementById("ramText").textContent = data.ram_percent.toFixed(1) + "%";
+            document.getElementById("ramUsageText").textContent =
+                "RAM: " + formatRamMB(data.ram_used_mb) + " / " + formatRamMB(data.ram_total_mb);
             document.getElementById("cacheText").textContent =
                 "Cache: " + data.cache_mb.toFixed(0) + " MB";
             document.getElementById("swapText").textContent =
